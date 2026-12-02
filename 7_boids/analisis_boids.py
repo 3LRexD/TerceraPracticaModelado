@@ -52,9 +52,9 @@ plt.show()
 # 1. Transicion de fase: la polarizacion crece de 0.09 (peso 0.0) a 0.47 (0.3) y 0.82 (0.6); supera 0.85
 #    por primera vez con peso_alineacion = 1.0 (0.92) y satura en ~0.96-0.98 con 1.5-2.5. Por tanto la
 #    bandada sincronizada (>0.85) aparece desde peso_alineacion ~ 1.0 (la transicion ocurre entre 0.6 y 1.0).
-# 2. Con peso_cohesion y peso_separacion altos y peso_alineacion = 0.0 se espera que emerjan grupos compactos
-#    que giran sobre si mismos (remolinos / milling; confirmar visualmente en NetLogo y poner captura):
-#    las aves se atraen pero se repelen sin coordinar el rumbo,
-#    asi que la polarizacion es ~0.09 (los vectores de velocidad se cancelan, sin direccion global) mientras
-#    vecinos_promedio es bajo-moderado (~4 con los pesos del experimento), es decir agrupadas pero
-#    no ordenadas. Con alineacion alta el mismo agrupamiento sube a ~30 vecinos y todas apuntan igual.
+# 2. Con peso_cohesion = 3, peso_separacion = 3 y peso_alineacion = 0.0 la polarizacion queda en ~0.1
+#    (vectores de velocidad que se cancelan: no hay direccion global) y vecinos_promedio es bajo (~7-8,
+#    frente a ~20-30 cuando hay alineacion). Los agentes se atraen y se repelen sin coordinar el rumbo:
+#    se forman grupos sueltos que se deshacen y se vuelven a formar (movimiento arremolinado/desordenado).
+#    En las capturas de 300 ticks no se observo un remolino (milling) perfecto, solo ese agrupamiento
+#    inestable; la firma en las metricas es: polarizacion ~0 con agrupamiento bajo-moderado.
