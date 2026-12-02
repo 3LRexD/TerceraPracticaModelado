@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <model version="NetLogo 7.0.4" snapToGrid="true">
-  <code><![CDATA[; ===== Modelo de Segregacion Espacial de Schelling =====
-; Cuadricula 41x41 (-20..20) con 80% de densidad y dos grupos iguales (0 = A azul, 1 = B naranja)
-
-globals [ celdas-vacias ]               ; agentset de celdas libres (acelera las mudanzas)
-turtles-own [ grupo feliz? similitud ]  ; similitud = fraccion de vecinos del mismo grupo
+  <code><![CDATA[globals [ celdas-vacias ]
+turtles-own [ grupo feliz? similitud ]
 
 to setup
   clear-all
   ask patches [ set pcolor white ]
-  ; 80% de las celdas ocupadas (numero par para poder dividir 50/50)
   let n 2 * round (count patches * 0.4)
   ask n-of n patches [
     sprout 1 [
@@ -32,7 +28,6 @@ to go
   tick
 end
 
-; Vecindario de Moore (8 vecinos). Sin vecinos => satisfecho (similitud = 1)
 to evaluar-felicidad
   ask turtles [
     let g grupo
@@ -44,7 +39,6 @@ to evaluar-felicidad
   ]
 end
 
-; El agente infeliz se muda a una celda vacia aleatoria
 to mudarse
   if any? celdas-vacias [
     let origen patch-here
@@ -54,7 +48,6 @@ to mudarse
   ]
 end
 
-; ---- Indicadores (monitores y metricas de BehaviorSpace) ----
 to-report %_felices
   report 100 * (count turtles with [ feliz? ]) / (count turtles)
 end

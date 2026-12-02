@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <model version="NetLogo 7.0.4" snapToGrid="true">
-  <code><![CDATA[; ===== Forrajeo de hormigas con estigmergia (feromonas) =====
-; Mundo 51x51 (-25..25) sin wrap. Nido r=2 en (0,0). Fuente A (12,12) cercana, Fuente B (-20,-20) lejana.
-breed [ hormigas hormiga ]
-hormigas-own [ tiene_comida? origen ]   ; origen: 1 = fuente A, 2 = fuente B
-patches-own [ feromona fuente ]          ; fuente: 0 = nada, 1 = A, 2 = B
+  <code><![CDATA[breed [ hormigas hormiga ]
+hormigas-own [ tiene_comida? origen ]
+patches-own [ feromona fuente ]
 globals [ comida_recolectada viajes_A viajes_B restante_A restante_B ]
 
 to setup
@@ -37,13 +35,11 @@ to go
   ask hormigas [
     ifelse tiene_comida? [ retornar ] [ explorar ]
   ]
-  ; evaporacion
   ask patches [ set feromona feromona * (1 - tasa_evaporacion) ]
   recolorear
   tick
 end
 
-; feromona de un patch (o -1 si esta fuera del mundo)
 to-report feromona-en [ p ]
   report ifelse-value (p = nobody) [ -1 ] [ [ feromona ] of p ]
 end
@@ -54,7 +50,6 @@ to explorar
   let f_der feromona-en patch-right-and-ahead 45 1
   let maximo max (list f_izq f_cen f_der)
   ifelse maximo > 0.1 [
-    ; gira hacia el parche con mayor feromona (empates al azar)
     let opciones []
     if f_izq = maximo [ set opciones lput -45 opciones ]
     if f_cen = maximo [ set opciones lput 0 opciones ]
@@ -63,10 +58,8 @@ to explorar
   ] [
     rt (random-float 90) - 45
   ]
-  ; no hay wrap: si choca con el borde, gira hasta poder avanzar
   while [ not can-move? 1 ] [ rt random 360 ]
   fd 1
-  ; si pisa comida la toma
   let f [ fuente ] of patch-here
   if f > 0 and hay-comida? f [
     set tiene_comida? true
@@ -95,7 +88,7 @@ to descargar
   ifelse origen = 1 [ set viajes_A viajes_A + 1 ] [ set viajes_B viajes_B + 1 ]
   set tiene_comida? false
   set color black
-  rt 180   ; sale del nido de frente hacia el camino que acaba de recorrer
+  rt 180
 end
 
 to recolorear
@@ -107,7 +100,6 @@ to recolorear
   ]
 end
 
-; ---- Indicadores ----
 to-report pct_viajes_A
   report ifelse-value (comida_recolectada = 0) [ 0 ] [ 100 * viajes_A / comida_recolectada ]
 end

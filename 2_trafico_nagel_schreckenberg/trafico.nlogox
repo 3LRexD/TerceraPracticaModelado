@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <model version="NetLogo 7.0.4" snapToGrid="true">
-  <code><![CDATA[; ===== Modelo de trafico de Nagel-Schreckenberg =====
-; Via circular de 100 celdas x 1 (wrap horizontal). Actualizacion en dos fases (paralela):
-;  fase 1: cada coche aplica 1) aceleracion 2) frenado por distancia 3) aleatoriedad (con las posiciones del inicio del tick)
-;  fase 2: todos los coches avanzan "velocidad" celdas (4)
-
-globals [ suma-vel n-muestras ]   ; acumuladores para promediar tras 100 ticks de calentamiento
+  <code><![CDATA[globals [ suma-vel n-muestras ]
 turtles-own [ velocidad ]
 
 to setup
@@ -30,7 +25,6 @@ to go
   ask turtles [ fd velocidad ]
   ask turtles [ colorear ]
   tick
-  ; acumulamos solo despues del calentamiento (ticks 101..300)
   if ticks > 100 [
     set suma-vel suma-vel + velocidad_promedio
     set n-muestras n-muestras + 1
@@ -38,13 +32,10 @@ to go
 end
 
 to actualizar-velocidad
-  ; 1. Aceleracion
   if velocidad < velocidad_maxima [ set velocidad velocidad + 1 ]
-  ; 2. Frenado por distancia: d = distancia al coche de adelante
   let d 1
   while [ d <= velocidad and not any? other turtles-on patch-at d 0 ] [ set d d + 1 ]
   if d <= velocidad [ set velocidad d - 1 ]
-  ; 3. Aleatoriedad
   if velocidad > 0 and random-float 1 < p_frenado [ set velocidad velocidad - 1 ]
 end
 
@@ -52,7 +43,6 @@ to colorear
   set color scale-color red velocidad (velocidad_maxima + 1) -1
 end
 
-; ---- Indicadores ----
 to-report densidad
   report num_coches / world-width
 end
@@ -65,7 +55,6 @@ to-report flujo_vehicular
   report densidad * velocidad_promedio
 end
 
-; promedios de los ticks 101..300 (descarta el calentamiento)
 to-report velocidad_promedio_estable
   report ifelse-value (n-muestras > 0) [ suma-vel / n-muestras ] [ velocidad_promedio ]
 end

@@ -4,10 +4,8 @@ import matplotlib.pyplot as plt
 
 carpeta = os.path.dirname(os.path.abspath(__file__))
 
-# cargar el archivo CSV (BehaviorSpace formato Table); cada corrida dura 1000 ticks
 df = pd.read_csv(os.path.join(carpeta, 'hormigas.csv'), skiprows=6)
 
-# porcentaje de viajes a la fuente B
 df['pct_viajes_B'] = 100 - df['pct_viajes_A']
 
 resumen = (
@@ -26,7 +24,6 @@ print('------Resultados------')
 print('Hormigas: comida recolectada y % de viajes a la fuente A por tasa_evaporacion (30 replicas)')
 print(resumen)
 
-# Grafica 1: evaporacion vs comida recolectada (barras de error = desviacion estandar)
 plt.figure(figsize=(7, 5))
 plt.errorbar(resumen.index, resumen['comida_media'], yerr=resumen['comida_std'],
              fmt='o-', capsize=4)
@@ -36,7 +33,6 @@ plt.title('Hormigas: comida recolectada segun la evaporacion')
 plt.grid(alpha=0.3)
 plt.savefig(os.path.join(carpeta, 'grafica1_comida.png'), dpi=150, bbox_inches='tight')
 
-# Grafica 2: barras comparando % de explotacion de la fuente A (cercana) y B (lejana)
 x = range(len(resumen))
 ancho = 0.38
 plt.figure(figsize=(8, 5))

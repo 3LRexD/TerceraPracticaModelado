@@ -4,7 +4,6 @@ import matplotlib.pyplot as plt
 
 carpeta = os.path.dirname(os.path.abspath(__file__))
 
-# cargar el archivo CSV (BehaviorSpace formato Table); valores finales a los 500 ticks
 df = pd.read_csv(os.path.join(carpeta, 'boids.csv'), skiprows=6)
 
 resumen = (
@@ -22,7 +21,6 @@ print('------Resultados------')
 print('Boids: polarizacion y vecinos_promedio por peso_alineacion (30 replicas)')
 print(resumen)
 
-# Grafica 1: transicion orden-desorden
 plt.figure(figsize=(7, 5))
 plt.errorbar(resumen.index, resumen['pol_media'], yerr=resumen['pol_std'], fmt='o-', capsize=4)
 plt.axhline(0.85, color='red', linestyle='--', label='polarizacion = 0.85')
@@ -33,7 +31,6 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.savefig(os.path.join(carpeta, 'grafica1_polarizacion.png'), dpi=150, bbox_inches='tight')
 
-# Grafica 2: agrupamiento
 plt.figure(figsize=(7, 5))
 plt.errorbar(resumen.index, resumen['vec_media'], yerr=resumen['vec_std'], fmt='s-', color='darkgreen', capsize=4)
 plt.xlabel('peso_alineacion')
@@ -42,7 +39,6 @@ plt.title('Boids: agrupamiento')
 plt.grid(alpha=0.3)
 plt.savefig(os.path.join(carpeta, 'grafica2_vecinos.png'), dpi=150, bbox_inches='tight')
 
-# primer valor de peso_alineacion con polarizacion > 0.85
 sobre = resumen[resumen['pol_media'] > 0.85]
 if len(sobre) > 0:
     print(f'Primer peso_alineacion con polarizacion > 0.85: {sobre.index[0]}')

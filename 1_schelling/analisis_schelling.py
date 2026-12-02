@@ -2,13 +2,10 @@ import os
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# carpeta donde esta este script (para que funcione desde cualquier lugar)
 carpeta = os.path.dirname(os.path.abspath(__file__))
 
-# cargar el archivo CSV (BehaviorSpace formato Table: las primeras 6 lineas son metadatos)
 df = pd.read_csv(os.path.join(carpeta, 'schelling.csv'), skiprows=6)
 
-# cada corrida termina con %_felices == 100 o a los 500 ticks, asi que hay una fila por corrida
 resumen = (
     df.groupby('umbral_similitud')
     .agg(
@@ -26,7 +23,6 @@ print('------Resultados------')
 print('Schelling: media y desviacion estandar por umbral_similitud (30 replicas)')
 print(resumen)
 
-# Grafica 1: umbral vs similitud real con barras de error y la recta y = x
 plt.figure(figsize=(7, 5))
 plt.errorbar(resumen.index, resumen['similitud_media'], yerr=resumen['similitud_std'],
              fmt='o-', capsize=4, label='%_similitud_real promedio')
@@ -38,7 +34,6 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.savefig(os.path.join(carpeta, 'grafica1_similitud.png'), dpi=150, bbox_inches='tight')
 
-# Grafica 2: umbral vs ticks promedio de convergencia
 plt.figure(figsize=(7, 5))
 plt.errorbar(resumen.index, resumen['ticks_medio'], yerr=resumen['ticks_std'],
              fmt='s-', color='darkgreen', capsize=4)

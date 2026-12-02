@@ -4,11 +4,8 @@ import matplotlib.pyplot as plt
 
 carpeta = os.path.dirname(os.path.abspath(__file__))
 
-# cargar el archivo CSV (BehaviorSpace formato Table)
 df = pd.read_csv(os.path.join(carpeta, 'trafico.csv'), skiprows=6)
 
-# Se usan los promedios de los ticks 101-300 (se descartan los 100 ticks de calentamiento)
-# densidad = num_coches / 100 celdas
 df['densidad'] = df['num_coches'] / 100
 
 resumen = (
@@ -29,7 +26,6 @@ print(resumen)
 colores = {0.0: 'tab:blue', 0.3: 'tab:red'}
 nombres = {0.0: 'p_frenado = 0.0 (ideales)', 0.3: 'p_frenado = 0.3 (reales)'}
 
-# Grafica 1: densidad vs velocidad promedio
 plt.figure(figsize=(7, 5))
 for p, g in resumen.groupby(level='p_frenado'):
     g = g.droplevel('p_frenado')
@@ -42,7 +38,6 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.savefig(os.path.join(carpeta, 'grafica1_velocidad.png'), dpi=150, bbox_inches='tight')
 
-# Grafica 2: densidad vs flujo vehicular (con barras de error para ver la variabilidad)
 plt.figure(figsize=(7, 5))
 for p, g in resumen.groupby(level='p_frenado'):
     g = g.droplevel('p_frenado')
@@ -55,13 +50,11 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.savefig(os.path.join(carpeta, 'grafica2_flujo.png'), dpi=150, bbox_inches='tight')
 
-# densidad de flujo maximo y variabilidad por escenario
 for p, g in resumen.groupby(level='p_frenado'):
     g = g.droplevel('p_frenado')
     print(f'p_frenado={p}: flujo maximo {g["flujo_medio"].max():.3f} en densidad {g["flujo_medio"].idxmax():.1f}')
     print(f'p_frenado={p}: desviacion estandar promedio del flujo entre replicas {g["flujo_std"].mean():.4f}')
 
-# Barrido fino (num_coches 5..40 de 1 en 1) para ubicar con precision el maximo del flujo
 fino = pd.read_csv(os.path.join(carpeta, 'trafico_fino.csv'), skiprows=6)
 fino['densidad'] = fino['num_coches'] / 100
 fino_res = fino.groupby(['p_frenado', 'densidad'])['flujo_estable'].mean()

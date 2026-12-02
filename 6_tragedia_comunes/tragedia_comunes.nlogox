@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <model version="NetLogo 7.0.4" snapToGrid="true">
-  <code><![CDATA[; ===== La tragedia de los comunes (pesca) - protocolo ODD =====
-turtles-own [ riqueza ]
+  <code><![CDATA[turtles-own [ riqueza ]
 patches-own [ biomasa ]
 
 to setup
@@ -22,13 +21,10 @@ end
 
 to go
   if not any? turtles [ stop ]
-  ; Fase 1: movimiento greedy hacia el patch con mas biomasa entre los 9 de su vecindad
   ask turtles [
     move-to max-one-of (patch-set patch-here neighbors) [ biomasa ]
   ]
-  ; Fase 2: extraccion
   ask turtles [ pescar ]
-  ; Fase 3: regeneracion logistica (entera)
   ask patches [
     regenerar
     colorear
@@ -53,7 +49,6 @@ to colorear
   set pcolor scale-color blue biomasa (capacidad-carga * 1.3) -20
 end
 
-; ---- Indicadores ----
 to-report biomasa-total
   report sum [ biomasa ] of patches
 end

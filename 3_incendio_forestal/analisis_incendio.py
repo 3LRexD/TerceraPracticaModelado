@@ -4,7 +4,6 @@ import matplotlib.pyplot as plt
 
 carpeta = os.path.dirname(os.path.abspath(__file__))
 
-# cargar el archivo CSV (BehaviorSpace formato Table)
 df = pd.read_csv(os.path.join(carpeta, 'incendio.csv'), skiprows=6)
 
 resumen = (

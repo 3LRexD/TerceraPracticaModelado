@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <model version="NetLogo 7.0.4" snapToGrid="true">
-  <code><![CDATA[; ===== Flocking (Boids) =====
-; Mundo 51x51 (-25..25) con wrap. 100 agentes, velocidad constante 1.
-; Actualizacion sincrona: primero todos calculan su nuevo rumbo y despues todos avanzan.
-turtles-own [ nuevo-rumbo vx vy ]
+  <code><![CDATA[turtles-own [ nuevo-rumbo vx vy ]
 
 to setup
   clear-all
@@ -34,22 +31,17 @@ end
 to calcular-rumbo
   let vecinos other turtles in-radius radio_vision
   ifelse not any? vecinos [
-    ; sin vecinos: sigue recto con pequena perturbacion
     set nuevo-rumbo heading + (random 10) - (random 10)
   ] [
     set vx 0
     set vy 0
-    ; 1. Separacion: direccion opuesta a los vecinos muy cercanos (towards + 180)
     let cercanos vecinos with [ distance myself < radio_separacion ]
     if any? cercanos [
       agregar (mean [ sin (towards myself) ] of cercanos) (mean [ cos (towards myself) ] of cercanos) peso_separacion
     ]
-    ; 2. Alineacion: rumbo promedio de los vecinos (promedio vectorial de dx, dy)
     agregar (mean [ dx ] of vecinos) (mean [ dy ] of vecinos) peso_alineacion
-    ; 3. Cohesion: hacia el centro de masa (desplazamientos relativos, correcto con wrap)
     agregar (mean [ (distance myself) * sin (towards myself + 180) ] of vecinos)
             (mean [ (distance myself) * cos (towards myself + 180) ] of vecinos) peso_cohesion
-    ; combinacion y giro maximo
     ifelse vx = 0 and vy = 0 [
       set nuevo-rumbo heading
     ] [
@@ -61,7 +53,6 @@ to calcular-rumbo
   ]
 end
 
-; suma al vector resultante la direccion (x, y) normalizada con su peso (descomposicion sin/cos)
 to agregar [ x y peso ]
   if x != 0 or y != 0 [
     let a atan x y
@@ -70,8 +61,6 @@ to agregar [ x y peso ]
   ]
 end
 
-; ---- Indicadores ----
-; magnitud del vector promedio (dx, dy): 1 = todos alineados, ~0 = desorden
 to-report polarizacion
   report sqrt ((mean [ dx ] of turtles) ^ 2 + (mean [ dy ] of turtles) ^ 2)
 end

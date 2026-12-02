@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <model version="NetLogo 7.0.4" snapToGrid="true">
-  <code><![CDATA[; ===== Difusion de una innovacion tecnologica (protocolo ODD) =====
-; 200 personas en un espacio 2D continuo. Adoptan por influencia de vecinos (radio 3) o por publicidad.
-turtles-own [ adoptado? por-adoptar? ]
+  <code><![CDATA[turtles-own [ adoptado? por-adoptar? ]
 
 to setup
   clear-all
@@ -12,7 +10,6 @@ to setup
     set size 1.5
     set adoptado? false
   ]
-  ; 5% de innovadores iniciales
   ask n-of (round (0.05 * count turtles)) turtles [ set adoptado? true ]
   ask turtles [ actualizar-color ]
   reset-ticks
@@ -20,7 +17,6 @@ end
 
 to go
   if all? turtles [ adoptado? ] [ stop ]
-  ; fase 1: cada no adoptante decide con el estado del inicio del tick
   ask turtles with [ not adoptado? ] [
     let vecinos other turtles in-radius 3
     let total count vecinos
@@ -28,7 +24,6 @@ to go
     if total > 0 [ set fraccion-vecinos-adoptantes (count vecinos with [ adoptado? ]) / total ]
     set por-adoptar? (fraccion-vecinos-adoptantes >= umbral-influencia) or (random-float 1 < probabilidad-publicidad)
   ]
-  ; fase 2: se aplican las adopciones
   ask turtles with [ not adoptado? and por-adoptar? ] [ set adoptado? true ]
   ask turtles [ actualizar-color ]
   tick
@@ -38,7 +33,6 @@ to actualizar-color
   set color ifelse-value adoptado? [ green ] [ blue ]
 end
 
-; ---- Indicadores ----
 to-report %_adoptantes
   report 100 * (count turtles with [ adoptado? ]) / (count turtles)
 end

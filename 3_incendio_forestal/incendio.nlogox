@@ -1,17 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <model version="NetLogo 7.0.4" snapToGrid="true">
-  <code><![CDATA[; ===== Propagacion de incendio forestal (percolacion) =====
-; Patches: verde = arbol sano, rojo = en llamas, negro = quemado, gris = cortafuego
-globals [ arboles_iniciales ]
+  <code><![CDATA[globals [ arboles_iniciales ]
 
 to setup
   clear-all
   ask patches [ set pcolor green ]
-  ; cortafuegos opcional: dos filas completas que nunca pueden arder
   if cortafuegos? [
     ask patches with [ abs pycor = 20 ] [ set pcolor gray ]
   ]
-  ; foco inicial en el patch central
   ask patch 0 0 [ set pcolor red ]
   set arboles_iniciales count patches with [ pcolor = green or pcolor = red ]
   reset-ticks
@@ -21,17 +17,14 @@ to go
   if not any? patches with [ pcolor = red ] [ stop ]
   let frente patches with [ pcolor = red ]
   ask frente [
-    ; intenta incendiar a los 4 vecinos ortogonales que esten sanos
     ask neighbors4 with [ pcolor = green ] [
       if random-float 100 < probabilidad_propagacion [ set pcolor red ]
     ]
-    ; luego se quema
     set pcolor black
   ]
   tick
 end
 
-; ---- Indicadores ----
 to-report quemados
   report count patches with [ pcolor = black ]
 end
@@ -41,17 +34,24 @@ to-report pct_quemado
 end
 ]]></code>
   <widgets>
-    <view x="370" wrappingAllowedX="false" y="10" frameRate="30.0" minPycor="-50" height="409" showTickCounter="true" patchSize="4" fontSize="10" wrappingAllowedY="false" width="409" tickCounterLabel="ticks" maxPycor="50" updateMode="0" maxPxcor="50" minPxcor="-50"></view>
+    <view x="370" wrappingAllowedX="false" y="10" frameRate="30.0" minPycor="-50" height="409" showTickCounter="true" patchSize="4.0" fontSize="10" wrappingAllowedY="false" width="409" tickCounterLabel="ticks" maxPycor="50" updateMode="0" maxPxcor="50" minPxcor="-50"></view>
     <button x="10" y="10" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="80" display="setup">setup</button>
     <button x="100" y="10" height="40" disableUntilTicks="true" forever="true" kind="Observer" width="80" display="go">go</button>
     <slider x="10" step="1" y="65" max="100" width="250" display="probabilidad_propagacion" height="50" min="0" direction="Horizontal" default="60.0" variable="probabilidad_propagacion" units="%"></slider>
     <switch x="10" y="125" height="40" on="false" variable="cortafuegos?" width="190" display="cortafuegos?"></switch>
     <monitor x="10" precision="0" y="180" height="60" fontSize="11" width="110" display="quemados">quemados</monitor>
     <monitor x="130" precision="2" y="180" height="60" fontSize="11" width="110" display="% quemado">pct_quemado</monitor>
-    <plot x="10" autoPlotX="true" yMax="10.0" autoPlotY="true" xAxis="ticks" yAxis="patches negros" y="255" xMin="0.0" height="200" legend="true" xMax="10.0" yMin="0.0" width="340" display="Patches quemados vs. tiempo"><setup></setup><update></update><pen interval="1.0" mode="0" display="quemados" color="-16777216" legend="true"><setup></setup><update>plot quemados</update></pen></plot>
+    <plot x="10" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="patches negros" y="255" xMin="0.0" height="200" legend="true" xMax="10.0" yMin="0.0" width="340" xAxis="ticks" display="Patches quemados vs. tiempo">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="quemados" color="-16777216" legend="true">
+        <setup></setup>
+        <update>plot quemados</update>
+      </pen>
+    </plot>
   </widgets>
   <info>Incendio forestal en cuadricula 101x101 sin agentes. Foco central, propagacion a vecinos N/S/E/O con probabilidad_propagacion. Experimento barrido_probabilidad para estimar el umbral critico.</info>
-  <turtleShapes><shape name="bird" rotatable="true" editableColorIndex="0"><polygon color="-1920102913" filled="true" marked="true"><point x="150" y="10"></point><point x="200" y="130"></point><point x="285" y="215"></point><point x="150" y="170"></point><point x="15" y="215"></point><point x="100" y="130"></point></polygon></shape>
+  <turtleShapes>
     <shape name="default" rotatable="true" editableColorIndex="0">
       <polygon color="-1920102913" filled="true" marked="true">
         <point x="150" y="5"></point>
@@ -93,6 +93,16 @@ end
         <point x="195" y="293"></point>
         <point x="195" y="150"></point>
         <point x="300" y="150"></point>
+      </polygon>
+    </shape>
+    <shape name="bird" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="10"></point>
+        <point x="200" y="130"></point>
+        <point x="285" y="215"></point>
+        <point x="150" y="170"></point>
+        <point x="15" y="215"></point>
+        <point x="100" y="130"></point>
       </polygon>
     </shape>
     <shape name="box" rotatable="false" editableColorIndex="0">
@@ -886,7 +896,37 @@ end
   </linkShapes>
   <previewCommands>setup repeat 75 [ go ]</previewCommands>
   <experiments>
-    <experiment name="barrido_probabilidad" repetitions="30" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1000"><setup>setup</setup><go>go</go><exitCondition><![CDATA[not any? patches with [ pcolor = red ]]]></exitCondition><metrics><metric>pct_quemado</metric><metric>quemados</metric><metric>ticks</metric></metrics><constants><enumeratedValueSet variable="cortafuegos?"><value value="false"></value></enumeratedValueSet><steppedValueSet variable="probabilidad_propagacion" first="40" step="2" last="70"></steppedValueSet></constants></experiment>
-    <experiment name="prueba_rapida" repetitions="2" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1000"><setup>setup</setup><go>go</go><exitCondition><![CDATA[not any? patches with [ pcolor = red ]]]></exitCondition><metrics><metric>pct_quemado</metric><metric>quemados</metric><metric>ticks</metric></metrics><constants><enumeratedValueSet variable="cortafuegos?"><value value="false"></value></enumeratedValueSet><steppedValueSet variable="probabilidad_propagacion" first="40" step="10" last="70"></steppedValueSet></constants></experiment>
+    <experiment name="barrido_probabilidad" repetitions="30" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1000">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition>not any? patches with [ pcolor = red ]</exitCondition>
+      <metrics>
+        <metric>pct_quemado</metric>
+        <metric>quemados</metric>
+        <metric>ticks</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="cortafuegos?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <steppedValueSet variable="probabilidad_propagacion" first="40" step="2" last="70"></steppedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="prueba_rapida" repetitions="2" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1000">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition>not any? patches with [ pcolor = red ]</exitCondition>
+      <metrics>
+        <metric>pct_quemado</metric>
+        <metric>quemados</metric>
+        <metric>ticks</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="cortafuegos?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <steppedValueSet variable="probabilidad_propagacion" first="40" step="10" last="70"></steppedValueSet>
+      </constants>
+    </experiment>
   </experiments>
 </model>
